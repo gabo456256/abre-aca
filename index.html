@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experiencia: El Invento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* ESTILOS DE TU CÓDIGO (No se cambió nada) */
+        :root {
+            --dark-color: #000;
+            --fl-speed: 0.8s;
+            --speed-leaf: 2s;
+            --azul-neon: #00d2ff;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: var(--dark-color);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+
+        /* --- FASE 1: INICIO --- */
+        #pantalla-inicio {
+            position: fixed; inset: 0;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 2000; background: #000; transition: opacity 1s ease;
+        }
+
+        .boton-inicio {
+            padding: 25px 50px; font-size: 1.4rem; color: white;
+            text-transform: uppercase; letter-spacing: 5px;
+            background: transparent; border: 2px solid var(--azul-neon);
+            border-radius: 100px; cursor: pointer; box-shadow: 0 0 30px var(--azul-neon);
+            animation: pulso 2s infinite;
+        }
+
+        @keyframes pulso {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px var(--azul-neon); }
+            50% { transform: scale(1.05); box-shadow: 0 0 50px var(--azul-neon); }
+        }
+
+        /* --- FASE 2: CIUDAD --- */
+        #escena-ciudad {
+            position: fixed; inset: 0; opacity: 0; visibility: hidden;
+            transition: opacity 2s ease; z-index: 1000;
+            display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+        }
+
+        .bg-ciudad {
+            position: absolute; inset: -10%;
+            background: url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=2044') center/cover;
+            filter: brightness(0.3); animation: kenBurns 40s infinite alternate; z-index: -1;
+        }
+
+        @keyframes kenBurns { to { transform: scale(1.1); } }
+
+        #contenedor-texto {
+            margin-bottom: 10%; width: 80%; max-width: 600px;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+            padding: 30px; border-left: 4px solid var(--azul-neon);
+            border-radius: 0 20px 20px 0; opacity: 0; transition: opacity 1s;
+        }
+
+        .btn-final {
+            margin-top: 20px; padding: 12px 25px; background: var(--azul-neon);
+            border: none; border-radius: 5px; font-weight: bold; cursor: pointer; display: none;
+        }
+
+        /* --- FASE 3: TU CÓDIGO (Girasoles) --- */
+        #escena-girasoles {
+            position: fixed; inset: 0; opacity: 0; visibility: hidden;
+            transition: opacity 3s ease; display: flex; align-items: flex-end;
+            justify-content: center; perspective: 1000px; z-index: 1500;
+        }
+
+        .night { position: absolute; inset: 0; background-image: radial-gradient(ellipse at top, transparent 0%, var(--dark-color)), radial-gradient(ellipse at bottom, var(--dark-color), rgba(145, 233, 255, 0.2)), linear-gradient(90deg, rgb(0, 255, 250), rgb(240, 240, 240)); }
+        .shooting-stars { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+        .shooting-star { position: absolute; width: 4px; height: 4px; background: #fff; border-radius: 50%; opacity: 0; animation: shootingStar 3s linear infinite; }
+        
+        @keyframes shootingStar { 
+            0% { opacity: 0; transform: translateX(0) translateY(0) rotate(45deg); }
+            10% { opacity: 1; }
+            100% { opacity: 0; transform: translateX(120vw) translateY(50vh) rotate(10deg); }
+        }
+
+        .flowers { position: relative; transform: scale(0.9); z-index: 2; }
+        .flower { position: absolute; bottom: 10vmin; transform-origin: bottom center; }
+        .flower__line { height: 55vmin; width: 2vmin; background-image: linear-gradient(to top, transparent 10%, #2d5016, #4a7c23, #6b8e23); animation: grow-flower-tree 4s backwards; }
+        .flower__leaf { position: absolute; bottom: 0; left: 50%; width: 23vmin; height: 6vmin; border-radius: 60% 40% 60% 40%; background-color: #ffd700; background-image: linear-gradient(to top, #ff8c00, #ffd700); transform-origin: bottom center; opacity: 0.95; }
+        .flower__white-circle { position: absolute; left: -4vmin; top: -4vmin; width: 10vmin; height: 10vmin; border-radius: 50%; background-color: #8b4513; }
+        
+        .not-loaded * { animation-play-state: paused !important; }
+
+        /* --- FASE 4: FINAL NEGRO --- */
+        #pantalla-final {
+            position: fixed; inset: 0; background: black;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; z-index: 3000;
+            transition: opacity 2s ease;
+        }
+
+        #texto-final {
+            font-size: 2rem; letter-spacing: 5px; color: white;
+            font-weight: 300; text-align: center;
+        }
+
+        .particula { position: absolute; width: 5px; height: 5px; background: var(--azul-neon); border-radius: 50%; z-index: 3000; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <audio id="musica" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-lofi.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="pantalla-inicio">
+        <button class="boton-inicio" onclick="comenzarTodo()">Toca Aquí</button>
+    </div>
+
+    <div id="escena-ciudad">
+        <div class="bg-ciudad"></div>
+        <div id="contenedor-texto">
+            <div id="texto-animado"></div>
+            <button class="btn-final" id="btnFinal" onclick="irAInvento()">Ver lo que hice...</button>
+        </div>
+    </div>
+
+    <div id="escena-girasoles" class="not-loaded">
+        <div class="night"></div>
+        <div class="shooting-stars">
+            <div class="shooting-star" style="top:10%; left:-5%"></div>
+            <div class="shooting-star" style="top:30%; left:-5%; animation-delay:2s"></div>
+        </div>
+        <div class="flowers">
+            <div class="flower">
+                <div class="flower__leafs">
+                    <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(0deg);"></div>
+                    <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(45deg);"></div>
+                    <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(90deg);"></div>
+                    <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(135deg);"></div>
+                    <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(180deg);"></div>
+                    <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(225deg);"></div>
+                    <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(270deg);"></div>
+                    <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(315deg);"></div>
+                    <div class="flower__white-circle"></div>
+                </div>
+                <div class="flower__line"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pantalla-final">
+        <div id="texto-final">Ya fue mucho, byeee</div>
+    </div>
+
+    <script>
+        const frase = "Tengo ya varios días sin hacer nada que me puse a inventar y hice...";
+        const musica = document.getElementById('musica');
+
+        function comenzarTodo() {
+            musica.play();
+            for(let i=0; i<60; i++) crearParticula(window.innerWidth/2, window.innerHeight/2);
+            document.getElementById('pantalla-inicio').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('pantalla-inicio').style.display = 'none';
+                document.getElementById('escena-ciudad').style.visibility = 'visible';
+                document.getElementById('escena-ciudad').style.opacity = '1';
+                setTimeout(() => {
+                    document.getElementById('contenedor-texto').style.opacity = '1';
+                    escribir(frase);
+                }, 5000);
+            }, 1000);
+        }
+
+        function escribir(txt) {
+            let i = 0;
+            const el = document.getElementById('texto-animado');
+            const timer = setInterval(() => {
+                el.innerHTML += txt.charAt(i);
+                i++;
+                if(i >= txt.length) {
+                    clearInterval(timer);
+                    document.getElementById('btnFinal').style.display = 'block';
+                }
+            }, 70);
+        }
+
+        function irAInvento() {
+            document.getElementById('escena-ciudad').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('escena-ciudad').style.display = 'none';
+                const inv = document.getElementById('escena-girasoles');
+                inv.style.visibility = 'visible';
+                inv.style.opacity = '1';
+                inv.classList.remove('not-loaded');
+
+                // --- CRONÓMETRO DE 15 SEGUNDOS ---
+                setTimeout(() => {
+                    terminarExperiencia();
+                }, 15000);
+
+            }, 2000);
+        }
+
+        function terminarExperiencia() {
+            // Desvanecer música
+            const fadeAudio = setInterval(() => {
+                if (musica.volume > 0.05) { musica.volume -= 0.05; }
+                else { musica.pause(); clearInterval(fadeAudio); }
+            }, 200);
+
+            // Pantalla final
+            const final = document.getElementById('pantalla-final');
+            final.style.visibility = 'visible';
+            final.style.opacity = '1';
+        }
+
+        function crearParticula(x, y) {
+            const p = document.createElement('div');
+            p.className = 'particula';
+            document.body.appendChild(p);
+            p.style.left = x + 'px'; p.style.top = y + 'px';
+            const a = Math.random() * Math.PI * 2;
+            const d = 100 + Math.random() * 300;
+            p.animate([
+                { transform: 'translate(0,0) scale(1)', opacity: 1 },
+                { transform: `translate(${Math.cos(a)*d}px, ${Math.sin(a)*d}px) scale(0)`, opacity: 0 }
+            ], { duration: 1000 }).onfinish = () => p.remove();
+        }
+    </script>
+</body>
+</html>
